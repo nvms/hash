@@ -2,19 +2,19 @@ import crypto from "node:crypto"
 
 export class Hasher {
   /**
-   * @param {'sha256' | 'sha512'} [algorithm]
+   * @param {'scrypt' | 'sha256' | 'sha512'} [algorithm]
    * @param {number} [saltLength]
    */
-  constructor(algorithm = "sha256", saltLength = 64) {
+  constructor(algorithm = "scrypt", saltLength = 64) {
     this.algorithm = algorithm
     this.saltLength = saltLength
   }
 
   /**
    * @param {string} string
-   * @returns {string} encoded hash in format "algorithm:salt:digest"
+   * @returns {Promise<string>} encoded hash in format "algorithm:salt:digest"
    */
-  encode(string) {
+  async encode(string) {
     const salt = crypto.randomBytes(this.saltLength).toString("base64")
     return this._hash(string, this.algorithm, salt)
   }
@@ -22,14 +22,23 @@ export class Hasher {
   /**
    * @param {string} encoded - hash string to verify against
    * @param {string} unencoded - plain string to check
-   * @returns {boolean}
+   * @returns {Promise<boolean>}
    */
-  verify(encoded, unencoded) {
+  async verify(encoded, unencoded) {
     const { algorithm, salt } = this._parse(encoded)
-    return this._hash(unencoded, algorithm, salt) === encoded
+    return (await this._hash(unencoded, algorithm, salt)) === encoded
   }
 
-  _hash(string, algorithm, salt) {
+  async _hash(string, algorithm, salt) {
+    if (algorithm === "scrypt") {
+      const key = await new Promise((resolve, reject) => {
+        crypto.scrypt(string, salt, 64, (err, derivedKey) => {
+          if (err) reject(err)
+          else resolve(derivedKey)
+        })
+      })
+      return `scrypt:${salt}:${key.toString("base64")}`
+    }
     const hash = crypto.createHash(algorithm)
     hash.update(string)
     hash.update(salt, "utf8")

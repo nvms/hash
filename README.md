@@ -1,6 +1,6 @@
 # @prsm/hash
 
-Simple salted string hashing on top of `node:crypto`. Zero dependencies.
+Salted string hashing on top of `node:crypto`. Zero dependencies. Defaults to `scrypt` for password-safe hashing.
 
 ## Installation
 
@@ -13,31 +13,35 @@ npm install @prsm/hash
 ```js
 import hash from "@prsm/hash"
 
-const encoded = hash.encode("my password")
-// sha256:UfH7lmEc5d...:6qG75Cp5hys...
+const encoded = await hash.encode("my password")
+// scrypt:UfH7lmEc5d...:6qG75Cp5hys...
 
-hash.verify(encoded, "my password")  // true
-hash.verify(encoded, "wrong")        // false
+await hash.verify(encoded, "my password")  // true
+await hash.verify(encoded, "wrong")        // false
 ```
 
-Each call to `encode()` generates a random salt, so the same input produces different hashes. `verify()` extracts the salt from the hash string to compare.
+Each call to `encode()` generates a random salt, so the same input produces different hashes. `verify()` extracts the algorithm and salt from the hash string to compare.
 
-## Custom Hasher
+## Algorithms
+
+Default is `scrypt` (password-safe, ~5ms per hash). For fast non-security hashing, use `sha256` or `sha512`.
 
 ```js
 import { Hasher } from "@prsm/hash"
 
-const h = new Hasher("sha512", 128)
-h.encode("test")   // sha512:...
-h.verify(encoded, "test")
+const fast = new Hasher("sha256")
+await fast.encode("not a password")
+
+const secure = new Hasher("scrypt", 128)  // custom salt length
+await secure.encode("a password")
 ```
 
 ## API
 
 | Function | Description |
 |---|---|
-| `encode(string)` | Hash a string with a random salt |
-| `verify(encoded, unencoded)` | Check if a string matches a hash |
+| `encode(string)` | Hash a string with a random salt. Returns a promise. |
+| `verify(encoded, unencoded)` | Check if a string matches a hash. Returns a promise. |
 
 ## Hash Format
 
@@ -45,7 +49,7 @@ h.verify(encoded, "test")
 algorithm:salt:digest
 ```
 
-Hashes are self-describing - `verify()` reads the algorithm from the hash string, so a sha512 hash can be verified by any Hasher instance.
+Hashes are self-describing - `verify()` reads the algorithm from the hash string, so a scrypt hash can be verified by a sha256-configured instance and vice versa.
 
 ## License
 
