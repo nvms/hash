@@ -1,0 +1,32 @@
+-- usage --
+
+default export is a pre-configured hasher (sha256, 64-byte salt):
+
+```js
+import hash from '@prsm/hash'
+
+const encoded = hash.encode('my password')
+hash.verify(encoded, 'my password')  // true
+hash.verify(encoded, 'wrong')        // false
+```
+
+for custom config, use the Hasher class:
+
+```js
+import { Hasher } from '@prsm/hash'
+
+const h = new Hasher('sha512', 128)
+```
+
+-- format --
+
+hash strings are "algorithm:salt:digest". verify() parses this to extract
+the algorithm and salt, so hashes are self-describing. you can verify a
+sha512 hash with a sha256-configured hasher and it will still work because
+it reads the algorithm from the hash string.
+
+-- not for passwords --
+
+this uses a single round of SHA. for password hashing in production, use
+bcrypt, scrypt, or argon2. this library is for non-security-critical
+hashing where you need fast, salted, verifiable hashes.
