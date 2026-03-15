@@ -1,4 +1,8 @@
-# @prsm/hash
+<p align="center">
+  <img src=".github/logo.svg" width="80" height="80" alt="hash logo">
+</p>
+
+<h1 align="center">@prsm/hash</h1>
 
 Salted string hashing on top of `node:crypto`. Zero dependencies. Defaults to `scrypt` for password-safe hashing.
 
