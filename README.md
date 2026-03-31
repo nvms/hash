@@ -4,7 +4,7 @@
 
 <h1 align="center">@prsm/hash</h1>
 
-Salted string hashing on top of `node:crypto`. Zero dependencies. Defaults to `scrypt` for password-safe hashing.
+Salted string hashing on top of `node:crypto`. Defaults to `scrypt` for password-safe hashing.
 
 ## Installation
 
