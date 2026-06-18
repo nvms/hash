@@ -2,8 +2,8 @@ import crypto from "node:crypto"
 
 export class Hasher {
   /**
-   * @param {'scrypt' | 'sha256' | 'sha512'} [algorithm]
-   * @param {number} [saltLength]
+   * @param {'scrypt' | 'sha256' | 'sha512'} [algorithm] - Hashing algorithm to use. Use scrypt for password-safe hashing (slow by design); use sha256 or sha512 for fast, non-security hashing (default: "scrypt").
+   * @param {number} [saltLength] - Number of random bytes generated for the salt on each encode (default: 64).
    */
   constructor(algorithm = "scrypt", saltLength = 64) {
     this.algorithm = algorithm
@@ -11,8 +11,8 @@ export class Hasher {
   }
 
   /**
-   * @param {string} string
-   * @returns {Promise<string>} encoded hash in format "algorithm:salt:digest"
+   * @param {string} string - Plain string to hash. A fresh random salt is generated for each call, so identical inputs produce different hashes.
+   * @returns {Promise<string>} Resolves to the encoded hash in the format "algorithm:salt:digest".
    */
   async encode(string) {
     const salt = crypto.randomBytes(this.saltLength).toString("base64")
@@ -20,9 +20,9 @@ export class Hasher {
   }
 
   /**
-   * @param {string} encoded - hash string to verify against
-   * @param {string} unencoded - plain string to check
-   * @returns {Promise<boolean>}
+   * @param {string} encoded - Previously encoded hash string in the format "algorithm:salt:digest". The algorithm and salt are read from this string, so any instance can verify any hash.
+   * @param {string} unencoded - Plain string to check against the encoded hash.
+   * @returns {Promise<boolean>} Resolves to true if the plain string matches the encoded hash, otherwise false.
    */
   async verify(encoded, unencoded) {
     const { algorithm, salt } = this._parse(encoded)
