@@ -1,6 +1,6 @@
 {
   "name": "@prsm/hash",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Simple salted string hashing on top of node:crypto",
   "type": "module",
   "exports": {
